@@ -1,0 +1,107 @@
+{
+  "week": 1,
+  "phase": "Phase 0 → 1 (Setup → Foundations)",
+  "title": "Week 1: first chords and a riff",
+  "start": "2026-12-19",
+  "days": 7,
+  "subtitle": "15 minutes every day, 30 on good days",
+  "core": [
+    {
+      "name": "Tune and warm up",
+      "min": 2,
+      "tip": "Tune first. Then 1-2-3-4 on two strings, frets 1–4, one note per click at 60 bpm.",
+      "body": "<p>Tune with your tuner. Then play frets 1-2-3-4 and back on two strings, one finger per fret, one note per metronome click at <b>60 bpm</b>, alternating down and up picks.</p><ul><li>Fingertip just behind the fret, not on top of it</li><li>Thumb behind the neck</li><li>Hold the pick loosely</li></ul>"
+    },
+    {
+      "min": 5,
+      "variants": [
+        {
+          "days": [1, 2],
+          "name": "Chords: Em and A",
+          "tip": "Then a one-minute change: Em ↔ A. Log the number.",
+          "body": "<p>Learn Em and A. Strum each one, then pick each string to check it rings. Then do a one-minute change Em ↔ A (one strum per chord, count each arrival) and write the number in the log below.</p>",
+          "chords": ["Em", "A"]
+        },
+        {
+          "days": [3, 4],
+          "name": "Chords: Em, A and now D",
+          "tip": "Then a one-minute change: A ↔ D. Log the number.",
+          "body": "<p>Add D today. Strum it and pick each string to check it rings. Then do a one-minute change A ↔ D and write the number in the log below.</p>",
+          "chords": ["Em", "A", "D"]
+        },
+        {
+          "days": [5, 6, 7],
+          "name": "Chords: Em, A and D",
+          "tip": "Then one-minute changes: Em ↔ A and A ↔ D. Log the numbers.",
+          "body": "<p>Warm up all three chords, then do one-minute changes Em ↔ A and A ↔ D. If you only have time for one, pick the pair with the lower number so far.</p>",
+          "chords": ["Em", "A", "D"]
+        }
+      ]
+    },
+    {
+      "name": "Song: Seven Nation Army riff",
+      "min": 6,
+      "tip": "Slowly first, then along with the record.",
+      "body": "<p>Open the tab on <a href=\"https://www.songsterr.com/?pattern=seven%20nation%20army\">Songsterr</a> and check the tuning in the tab header. Learn the riff in two halves, slowly and evenly. Once both halves are steady, play along with the record.</p>"
+    },
+    {
+      "name": "Fretboard: low E string",
+      "min": 2,
+      "tip": "Say each note as you play it: E F G A B C D E.",
+      "body": "<p>Play the natural notes on the low E string and say each one out loud: E F G A B C D E on frets 0, 1, 3, 5, 7, 8, 10, 12. Then try saying the note before you play it.</p>"
+    }
+  ],
+  "extension": [
+    {
+      "name": "More changes and strumming",
+      "min": 5,
+      "tip": "Second one-minute change pair, then 4 slow downstrokes per chord: Em → A → D.",
+      "body": "<p>Do a one-minute change with the other pair. Then strum Em → A → D slowly, 4 downstrokes per chord, without stopping between chords. Turn the metronome on and go slow enough that you never stop.</p>"
+    },
+    {
+      "name": "Theory",
+      "min": 3,
+      "tip": "Read a little from this week's list.",
+      "body": "<p>Read a little from the list at the bottom of this page.</p>"
+    },
+    {
+      "name": "Song: the whole riff",
+      "min": 5,
+      "tip": "Play along with the record from start to finish.",
+      "body": "<p>Play the riff along with the record from start to finish. Tick \"Riff with the record\" in the log when you make it through.</p>"
+    },
+    {
+      "name": "Fun",
+      "min": 2,
+      "tip": "Anything you like. Try the crunch setting.",
+      "body": "<p>Play anything you like. Try the crunch or overdrive setting on your amp.</p>"
+    }
+  ],
+  "chordLibrary": {
+    "Em": { "frets": "022000", "fingers": "023000" },
+    "A": { "frets": "x02220", "fingers": "001230" },
+    "D": { "frets": "xx0232", "fingers": "000132" }
+  },
+  "chordTips": [
+    "<b>Check every chord:</b> pick each string one at a time. If one buzzes or is dead, move that fingertip closer to the fret and arch the finger so it doesn't touch the next string.",
+    "<b>A is cramped.</b> Tuck the three fingers in a little diagonal line.",
+    "<b>D:</b> start your strum on the open D string and don't hit the two low strings."
+  ],
+  "fretboard": {
+    "title": "Notes on the low E string",
+    "text": "Play each marked fret and say the note out loud: E F G A B C D E. There's no sharp between E and F or between B and C, which is why those pairs are only one fret apart.",
+    "frets": 12,
+    "marks": { "0": "E", "1": "F", "3": "G", "5": "A", "7": "B", "8": "C", "10": "D", "12": "E" }
+  },
+  "log": [
+    { "id": "ea", "label": "Em ↔ A changes in 1 min", "type": "number", "target": 15, "short": "Em↔A" },
+    { "id": "ad", "label": "A ↔ D changes in 1 min", "type": "number", "target": 12, "short": "A↔D" },
+    { "id": "sna", "label": "Riff with the record", "type": "check", "short": "Riff with record" },
+    { "id": "ex", "label": "Did the extension", "type": "check", "short": "Extension" }
+  ],
+  "reading": [
+    "<b>theory/01-fretboard.md</b>, the first half",
+    "<b>theory/02-rhythm-and-tab.md</b>, the \"Reading tab\" section",
+    "<b>technique/technique.md</b>, Phase 0 and the Phase 1 open chords section"
+  ]
+}

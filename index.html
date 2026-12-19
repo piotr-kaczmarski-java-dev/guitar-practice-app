@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guitar practice</title>
+<meta name="description" content="Daily guitar practice companion: session timer, metronome, chord diagrams and a practice log.">
+<meta name="theme-color" content="#2a1a14">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Practice">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="hero" class="band">
+ <div class="wrap">
+  <p class="phase" id="phase">Loading your plan…</p>
+  <h1 id="title">Guitar practice</h1>
+  <p class="sub" id="sub"></p>
+  <div id="days" role="group" aria-label="Practice day"></div>
+
+  <div id="clock">
+   <div id="blk"></div>
+   <div id="time">0:00</div>
+   <div id="tip"></div>
+   <div id="segs"></div>
+   <div class="row">
+    <button id="go" class="go">Start</button>
+    <button id="next" class="ghost">Next block</button>
+    <button id="reset" class="ghost">Reset</button>
+    <button id="extT" class="ghost" aria-pressed="false">+15 min good day</button>
+   </div>
+   <div id="metro" class="row">
+    <button id="mGo" class="ghost">Metronome on</button>
+    <span class="row"><button id="mDn" class="ghost" aria-label="Slower">−5</button>
+    <span id="bpm">60</span><span>bpm</span>
+    <button id="mUp" class="ghost" aria-label="Faster">+5</button></span>
+    <span id="beat"></span>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>What to do today</h2>
+  <ol class="steps" id="core"></ol>
+  <h3 class="exth">On a good day, add this</h3>
+  <ol class="steps ext" id="ext"></ol>
+ </div>
+</section>
+
+<section class="band" id="chordSec">
+ <div class="wrap">
+  <h2>Today's chords</h2>
+  <p>Strings run from low E on the left to high E on the right. ✕ means don't play that string, ○ means play it open. The numbers are your fingers: 1 index, 2 middle, 3 ring, 4 pinky.</p>
+  <div id="chords"></div>
+  <ul id="ctips"></ul>
+ </div>
+</section>
+
+<section class="band" id="fbSec">
+ <div class="wrap">
+  <h2 id="fbT"></h2>
+  <p id="fbX"></p>
+  <div class="scroll"><div id="neck"></div><div id="frets"></div></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Today's log: <span id="logDay"></span></h2>
+  <div class="log" id="logF"></div>
+  <div id="bars"></div>
+  <button id="copy" class="acc">Copy this week's log</button>
+  <p class="note" id="copied">Your log is saved on this phone only. At the check-in, copy it and paste it to your coach.</p>
+  <details>
+   <summary>Back up or restore all logs</summary>
+   <p class="note">Copy a backup before you clear your browser data or switch phones. To restore, paste a backup into the box and tap Restore.</p>
+   <div class="row">
+    <button id="bk" class="acc">Copy backup</button>
+    <button id="rs" class="plain">Restore</button>
+   </div>
+   <textarea id="rsT" rows="4" placeholder="Paste a backup here"></textarea>
+   <p class="note" id="rsM"></p>
+  </details>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Read this week</h2>
+  <ul class="read" id="read"></ul>
+  <p class="note" id="ver"></p>
+ </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
