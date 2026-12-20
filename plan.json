@@ -55,8 +55,19 @@
     {
       "name": "More changes and strumming",
       "min": 5,
-      "tip": "Second one-minute change pair, then 4 slow downstrokes per chord: Em → A → D.",
-      "body": "<p>Do a one-minute change with the other pair. Then strum Em → A → D slowly, 4 downstrokes per chord, without stopping between chords. Turn the metronome on and go slow enough that you never stop.</p>"
+      "variants": [
+        {
+          "days": [1, 2],
+          "tip": "Another one-minute Em ↔ A change, then 4 slow downstrokes per chord: Em → A.",
+          "body": "<p>Do another one-minute change Em ↔ A and try to beat your first number. Then strum Em → A slowly, 4 downstrokes per chord, without stopping between chords. Turn the metronome on and go slow enough that you never stop.</p>"
+        },
+        {
+          "days": [3, 4, 5, 6, 7],
+          "tip": "Second one-minute change pair, then 4 slow downstrokes per chord: Em → A → D.",
+          "body": "<p>Do a one-minute change with the other pair. Then strum Em → A → D slowly, 4 downstrokes per chord, without stopping between chords. Turn the metronome on and go slow enough that you never stop.</p>",
+          "chords": ["Em", "A", "D"]
+        }
+      ]
     },
     {
       "name": "Theory",

@@ -15,6 +15,20 @@ const parseDay = s => { const [y, m, d] = s.split('-').map(Number); return new D
 const dayDate = d => { const s = parseDay(P.start); s.setDate(s.getDate() + d - 1); return s; };
 const iso = dt => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
 const short = dt => dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const todayISO = () => iso(new Date());
+
+/* ---------- progress ---------- */
+// A day counts as logged once any log field has a value (a number or a ticked box).
+const logged = d => { const r = wk()[d]; return !!r && (P.log || []).some(f => f.type === 'check' ? r[f.id] : (r[f.id] ?? '') !== ''); };
+// The date a day was logged. Older entries have no date: assume the calendar day they used to fall on.
+const logDate = d => (wk()[d] || {}).date || iso(dayDate(d));
+// The next day unlocks once the previous one is logged, and not before the next calendar day.
+let unlocked = 1;
+const calcUnlocked = () => {
+  let d = 1;
+  while (d < P.days && logged(d) && logDate(d) < todayISO()) d++;
+  return d;
+};
 
 /* ---------- plan helpers ---------- */
 const pick = b => {
@@ -54,15 +68,19 @@ const beep = (f = 880, d = .08, t) => {
 const drawHeader = () => {
   $('phase').textContent = P.phase || '';
   $('title').textContent = P.title;
-  const end = dayDate(P.days);
-  $('sub').textContent = `${iso(parseDay(P.start))} to ${iso(end)} · ${P.subtitle || ''}`;
+  $('sub').textContent = `Started ${iso(parseDay(P.start))} · ${P.subtitle || ''}`;
   document.title = `Guitar practice · week ${P.week}`;
   $('ver').textContent = `Plan for week ${P.week}, starting ${P.start}.`;
 };
 
 const drawDays = () => {
   $('days').innerHTML = Array.from({ length: P.days }, (_, i) => i + 1)
-    .map(d => `<button data-d="${d}" aria-pressed="${d === day}">Day ${d} · ${short(dayDate(d))}</button>`).join('');
+    .map(d => {
+      const r = wk()[d];
+      const when = logged(d) && r.date ? ` · ${short(parseDay(r.date))}` : '';
+      const lock = d > unlocked;
+      return `<button data-d="${d}" aria-pressed="${d === day}"${lock ? ' disabled title="Log the previous day to unlock this one"' : ''}>${lock ? '🔒 ' : ''}Day ${d}${when}</button>`;
+    }).join('');
 };
 
 const stepHTML = (b, i, id) => `<li id="${id}${i}"><span class="min">${b.min} min</span><h3>${b.name}</h3>${b.body || ''}</li>`;
@@ -218,13 +236,14 @@ $('logF').addEventListener('input', ev => {
   const w = wk(); w[day] = w[day] || {};
   w[day][k] = e.type === 'checkbox' ? e.checked : e.value;
   w[day].saved = new Date().toLocaleString();
-  save(); drawBars();
+  if (!w[day].date) w[day].date = todayISO();
+  save(); drawBars(); drawDays();
 });
 const weekText = () => {
   const w = wk();
   const lines = Object.keys(w).map(Number).sort((a, b) => a - b).map(d => {
     const r = w[d];
-    return `Day ${d} (${iso(dayDate(d))}): ` + (P.log || []).map(f => `${f.short || f.label}: ${f.type === 'check' ? (r[f.id] ? 'yes' : 'no') : (r[f.id] || '-')}`).join(', ');
+    return `Day ${d} (${logDate(d)}): ` + (P.log || []).map(f => `${f.short || f.label}: ${f.type === 'check' ? (r[f.id] ? 'yes' : 'no') : (r[f.id] || '-')}`).join(', ');
   });
   return `Week ${P.week} log\n` + (lines.length ? lines.join('\n') : 'Nothing logged yet.');
 };
@@ -239,7 +258,7 @@ $('rs').onclick = () => {
     const d = JSON.parse($('rsT').value);
     if (!d || typeof d !== 'object' || Array.isArray(d)) throw 0;
     for (const w in d) LOG[w] = { ...(LOG[w] || {}), ...d[w] };
-    save(); fillLog(); $('rsT').value = '';
+    save(); unlocked = calcUnlocked(); drawDays(); fillLog(); $('rsT').value = '';
     $('rsM').textContent = 'Restored.';
   } catch (e) { $('rsM').textContent = "That doesn't look like a backup. Paste the whole text you copied."; }
 };
@@ -250,13 +269,12 @@ const setDay = d => {
   drawDays(); drawSteps(); drawChords(); fillLog();
   if (!running) load(0); else show();
 };
-$('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setDay(+b.dataset.d); });
+$('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) setDay(+b.dataset.d); });
 
 /* ---------- boot ---------- */
 const start = plan => {
   P = plan;
-  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  day = Math.min(P.days, Math.max(1, Math.round((today - parseDay(P.start)) / 864e5) + 1));
+  day = unlocked = calcUnlocked();
   drawHeader(); drawFretboard(); drawReading(); drawLogFields();
   setDay(day);
 };

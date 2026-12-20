@@ -20,6 +20,7 @@ input,textarea{font:16px Inter,system-ui,sans-serif}
 #days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 #days button{flex:none;background:#3f2a20;color:var(--ivory);padding:0 14px}
 #days button[aria-pressed=true]{background:var(--ivory);color:var(--wood)}
+#days button:disabled{opacity:.45;cursor:not-allowed}
 #clock{margin-top:22px;background:#1b110c;border-radius:20px;padding:20px}
 #blk{font:600 18px Inter,sans-serif;color:#e6d7c8}
 #time{font:800 clamp(64px,20vw,112px)/1 Archivo,sans-serif;letter-spacing:-.02em;margin:6px 0 4px;font-variant-numeric:tabular-nums}

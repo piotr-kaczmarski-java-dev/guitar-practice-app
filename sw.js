@@ -1,6 +1,6 @@
 // Bump VERSION when index.html, app.js or style.css change.
 // plan.json is always fetched fresh when online, so plan updates need no bump.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
