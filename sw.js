@@ -1,6 +1,6 @@
 // Bump VERSION when index.html, app.js or style.css change.
-// plan.json is always fetched fresh when online, so plan updates need no bump.
-const VERSION = 'v2';
+// plan.json and lessons/ are always fetched fresh when online, so updating them needs no bump.
+const VERSION = 'v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,12 +17,14 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const networkFirst = url.origin === location.origin && url.pathname.endsWith('plan.json');
+  const networkFirst = url.origin === location.origin && (url.pathname.endsWith('plan.json') || url.pathname.includes('/lessons/'));
   if (networkFirst) {
-    // newest plan when online, last saved plan when offline
+    // newest plan or lesson when online, last saved copy when offline
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(VERSION).then(c => c.put(req, copy));
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(VERSION).then(c => c.put(req, copy));
+      }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true })));
     return;

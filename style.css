@@ -80,4 +80,25 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 textarea{margin-top:10px}
 section+section{border-top:1px solid var(--line)}
 ul.read{padding-left:20px;margin:0}
+ul.read li{margin-bottom:6px}
+
+body.reading{overflow:hidden}
+#reader{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:0 max(5vw,16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(5vw,16px,env(safe-area-inset-left,0px))}
+#reader[hidden]{display:none}
+.rdBar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0 calc(-1 * max(5vw,16px));padding:calc(env(safe-area-inset-top,0px) + 8px) max(5vw,16px) 8px;background:var(--wood);color:var(--ivory)}
+#rdPath{font-size:14px;color:#cdbcae;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rdBody{padding-top:20px;scroll-margin-top:72px}
+#rdBody :is(h2,h3,h4){scroll-margin-top:72px;margin:28px 0 10px}
+#rdBody h4{font-size:17px}
+#rdBody p,#rdBody ul,#rdBody ol{margin:0 0 12px}
+#rdBody li{margin-bottom:4px}
+#rdBody code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--card);padding:1px 4px;border-radius:4px}
+#rdBody pre{background:var(--card);border-radius:10px;padding:12px;overflow-x:auto;margin:0 0 12px}
+#rdBody pre code{padding:0;background:none;white-space:pre}
+#rdBody .tbl{overflow-x:auto;margin:0 0 14px}
+#rdBody table{border-collapse:collapse;font-size:14px;min-width:100%}
+#rdBody th,#rdBody td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+#rdBody th{font-weight:600}
+#rdBody blockquote{margin:0 0 12px;padding:4px 0 4px 14px;border-left:4px solid var(--acc)}
+#rdBody hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

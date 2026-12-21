@@ -136,7 +136,148 @@ const drawFretboard = () => {
   $('frets').innerHTML = Array.from({ length: n }, (_, i) => `<div>${i}</div>`).join('');
 };
 
-const drawReading = () => { $('read').innerHTML = (P.reading || []).map(r => `<li>${r}</li>`).join(''); };
+// A path like theory/01-fretboard.md in a reading entry becomes a link that opens the lesson in the reader.
+const LESSON_RE = /\b(?:theory|technique)\/[\w.-]+\.md\b/g;
+const drawReading = () => {
+  const items = P.reading || [];
+  $('read').innerHTML = items.map(r => `<li>${r.replace(LESSON_RE, p => `<a href="#lesson:${p}">${p}</a>`)}</li>`).join('');
+  // fetch this week's lessons once so the service worker keeps them for offline use
+  const paths = new Set(items.flatMap(r => r.match(LESSON_RE) || []));
+  setTimeout(() => paths.forEach(p => fetch('lessons/' + p).catch(() => {})), 2000);
+};
+
+/* ---------- lesson reader ---------- */
+// A small Markdown renderer for the lesson files: headings, paragraphs, lists, tables,
+// code blocks, quotes, rules, bold, italic, code and links. Nothing else is needed.
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// GitHub-style heading ids, so links like technique.md#strumming land on the right heading
+const slug = s => s.replace(/[`*]/g, '').toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s/g, '-');
+const resolve = (base, href) => {
+  const out = base.split('/').slice(0, -1);
+  for (const part of href.split('/')) {
+    if (part === '..') out.pop(); else if (part && part !== '.') out.push(part);
+  }
+  return out.join('/');
+};
+const mdLink = (text, href, base) => {
+  if (/^https?:/.test(href)) return `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+  const [file, anchor] = href.split('#');
+  const path = file ? resolve(base, file) : base;
+  if (!/^(theory|technique)\/[\w.-]+\.md$/.test(path)) return text; // not in the app (it stays in the coaching repo)
+  return `<a href="#lesson:${path}${anchor ? '#' + anchor : ''}">${text}</a>`;
+};
+const mdInline = (s, base) => {
+  const codes = [];
+  return esc(s)
+    .replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`)
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, h) => mdLink(t, h.replace(/&amp;/g, '&'), base))
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\*(\S(?:.*?\S)?)\*/g, '<i>$1</i>')
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+};
+const cells = row => row.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+const md = (src, base) => {
+  const L = src.replace(/\r/g, '').split('\n'), out = [];
+  const isList = l => /^\s*([-*+]|\d+\.)\s/.test(l);
+  const isBlock = l => /^(#{1,6}\s|```|>|\||---\s*$)/.test(l) || isList(l);
+  let i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    if (l.startsWith('```')) {
+      const code = [];
+      for (i++; i < L.length && !L[i].startsWith('```'); i++) code.push(L[i]);
+      i++;
+      out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+    } else if (/^#{1,6}\s/.test(l)) {
+      const n = l.match(/^#+/)[0].length, t = l.slice(n).trim();
+      const h = Math.min(n + 1, 4);
+      out.push(`<h${h} id="${slug(t)}">${mdInline(t, base)}</h${h}>`);
+      i++;
+    } else if (/^---\s*$/.test(l)) {
+      out.push('<hr>'); i++;
+    } else if (l.startsWith('|')) {
+      const rows = [];
+      for (; i < L.length && L[i].startsWith('|'); i++) rows.push(cells(L[i]));
+      const sep = rows[1] && rows[1].every(c => /^:?-+:?$/.test(c));
+      const head = sep ? `<thead><tr>${rows[0].map(c => `<th>${mdInline(c, base)}</th>`).join('')}</tr></thead>` : '';
+      const body = rows.slice(sep ? 2 : 0).map(r => `<tr>${r.map(c => `<td>${mdInline(c, base)}</td>`).join('')}</tr>`).join('');
+      out.push(`<div class="tbl"><table>${head}<tbody>${body}</tbody></table></div>`);
+    } else if (l.startsWith('>')) {
+      const q = [];
+      for (; i < L.length && L[i].startsWith('>'); i++) q.push(L[i].replace(/^>\s?/, ''));
+      out.push(`<blockquote>${md(q.join('\n'), base)}</blockquote>`);
+    } else if (isList(l)) {
+      const tag = /^\s*\d+\./.test(l) ? 'ol' : 'ul', items = [];
+      for (; i < L.length && L[i].trim(); i++) {
+        if (isList(L[i])) items.push(L[i].replace(/^\s*([-*+]|\d+\.)\s+/, ''));
+        else if (isBlock(L[i])) break;
+        else items[items.length - 1] += ' ' + L[i].trim(); // continuation of the item above
+      }
+      out.push(`<${tag}>${items.map(t => `<li>${mdInline(t, base)}</li>`).join('')}</${tag}>`);
+    } else {
+      const p = [];
+      for (; i < L.length && L[i].trim() && !isBlock(L[i]); i++) p.push(L[i].trim());
+      out.push(`<p>${mdInline(p.join(' '), base)}</p>`);
+    }
+  }
+  return out.join('\n');
+};
+
+// The reader opens on #lesson:<path>[#anchor], so the phone's back button closes it.
+const lessons = {};
+let readerFrom = null, openedHere = false; // openedHere: we pushed the history entry the reader sits on
+const loadLesson = path => lessons[path] || (lessons[path] = fetch('lessons/' + path)
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .catch(e => { delete lessons[path]; throw e; }));
+const route = async () => {
+  const m = location.hash.match(/^#lesson:([^#]+)(?:#(.*))?$/);
+  const rd = $('reader');
+  if (!m) {
+    if (!rd.hidden) {
+      rd.hidden = true;
+      document.body.classList.remove('reading');
+      if (readerFrom) readerFrom.focus();
+    }
+    return;
+  }
+  const [, path, anchor] = m;
+  if (rd.hidden) {
+    readerFrom = document.activeElement;
+    rd.hidden = false;
+    document.body.classList.add('reading');
+  }
+  $('rdPath').textContent = path;
+  $('rdBody').innerHTML = '<p class="note">Loading…</p>';
+  $('rdClose').focus();
+  try {
+    const text = await loadLesson(path);
+    if (!location.hash.startsWith('#lesson:' + path)) return; // moved on while loading
+    $('rdBody').innerHTML = md(text, path);
+    const target = anchor && document.getElementById(decodeURIComponent(anchor));
+    if (target) target.scrollIntoView(); else rd.scrollTop = 0;
+  } catch (e) {
+    $('rdBody').innerHTML = '<p>Couldn\'t load this lesson. Lessons are saved on the phone once you open them while online, so try again with a connection.</p>';
+  }
+};
+// The reader takes one history entry: opening it pushes one, links inside it replace it,
+// so the back button (or Close) always returns to the plan.
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#lesson:"]');
+  if (!a) return;
+  e.preventDefault();
+  const href = a.getAttribute('href');
+  if ($('reader').hidden) { history.pushState({ reader: 1 }, '', href); openedHere = true; }
+  else history.replaceState(history.state, '', href);
+  route();
+});
+$('rdClose').addEventListener('click', () => {
+  if (openedHere) { openedHere = false; history.back(); }
+  else { history.replaceState(null, '', location.pathname + location.search); route(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reader').hidden) $('rdClose').click(); });
+window.addEventListener('popstate', () => { openedHere = false; route(); });
+route(); // a lesson link opened directly
 
 /* ---------- timer ---------- */
 let ext = false, idx = 0, left = 0, running = false, last = 0, tick = null;
